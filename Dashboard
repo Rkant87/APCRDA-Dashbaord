@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>APCRDA — Database Design Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue:#004aad;
+    --soft:#f4f6fb;
+    --card:#ffffff;
+    --muted:#6b7280;
+    --accent:#0b5ed7;
+    --radius:10px;
+  }
+  html,body{height:100%;margin:0;font-family:Inter,Segoe UI,Arial;background:var(--soft);color:#0f172a}
+  header{background:linear-gradient(90deg,var(--blue),#0756b8);color:#fff;padding:18px 28px;box-shadow:0 4px 18px rgba(3,27,66,0.08);display:flex;align-items:center;justify-content:space-between}
+  header h1{font-size:20px;margin:0;font-weight:600;letter-spacing:0.2px}
+  header .sub{font-size:13px;opacity:0.9}
+  .layout{display:grid;grid-template-columns:320px 1fr;gap:20px;padding:22px;align-items:start}
+  .sidebar{background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:0 6px 18px rgba(3,27,66,0.04)}
+  .main{}
+  .kpis{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:14px}
+  .kpi{background:linear-gradient(180deg,#ffffff,#f8fbff);border-left:4px solid var(--accent);padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center}
+  .kpi h3{margin:0;font-size:13px;color:var(--muted);font-weight:600}
+  .kpi p{margin:0;font-size:20px;font-weight:700;color:var(--blue)}
+  .section{background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:16px;box-shadow:0 6px 18px rgba(3,27,66,0.04)}
+  .section h2{margin:0 0 8px 0;font-size:16px;color:var(--blue)}
+  .small{font-size:13px;color:var(--muted)}
+  .table{width:100%;border-collapse:collapse;margin-top:8px}
+  .table th,.table td{padding:8px 10px;border-bottom:1px solid #eef2ff;text-align:left;font-size:13px}
+  .table th{background:#f1f7ff;color:var(--blue);font-weight:600;border-top-left-radius:6px;border-top-right-radius:6px}
+  .toggle{display:flex;gap:8px;align-items:center;margin-top:10px}
+  .btn{background:var(--accent);color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:none;cursor:pointer}
+  .er-wrap{display:flex;gap:12px;align-items:center;justify-content:space-between}
+  .er-svg{width:100%;height:auto;border-radius:8px;border:1px solid #e6eef8}
+  .collapsible{background:#fff;border-radius:8px;padding:10px;cursor:pointer;border:1px solid #eef5ff}
+  details{margin-bottom:10px}
+  summary{font-weight:600;color:var(--blue);outline:none;padding:8px 6px;border-radius:6px}
+  footer{padding:20px 28px;color:var(--muted);font-size:13px}
+  @media(max-width:900px){.layout{grid-template-columns:1fr;padding:12px}header{flex-direction:column;align-items:flex-start;gap:8px}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>APCRDA — Database Design Dashboard</h1>
+    <div class="sub">Implementation design — Departments, Attributes, Relationships & Domains</div>
+  </div>
+  <div class="small">Generated from uploaded APCRDA document</div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="section">
+      <h2>Quick Summary</h2>
+      <div class="small">Modules</div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <div style="flex:1;background:#f8fbff;padding:10px;border-radius:8px;text-align:center">
+          <div class="small">Departments</div><div style="font-weight:700;color:var(--blue);font-size:20px">8</div>
+        </div>
+        <div style="flex:1;background:#fff7f3;padding:10px;border-radius:8px;text-align:center;">
+          <div class="small">Suggested Layers</div><div style="font-weight:700;color:#0b5ed7;font-size:20px">7</div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px" class="small">Primary Domains</div>
+      <ul style="margin:8px 0 0 16px;color:var(--muted)">
+        <li>Land_Use_Domain (RES,COM,IND...)</li>
+        <li>Status_Domain (Active,Completed...)</li>
+        <li>Ownership_Type (Government,Private)</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <h2>Navigation</h2>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <a class="btn" href="#departments">View Departments</a>
+        <a class="btn" href="#attributes">Attribute Tables</a>
+        <a class="btn" href="#er">ER Diagram</a>
+        <a class="btn" href="#domains">Domains</a>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>KPIs (sample)</h2>
+      <div class="kpis">
+        <div class="kpi"><div><h3>Total Parcels (sample)</h3></div><p id="k-parcels">124</p></div>
+        <div class="kpi"><div><h3>Active Leases (sample)</h3></div><p id="k-leases">26</p></div>
+        <div class="kpi"><div><h3>Open Grievances</h3></div><p id="k-griev">14</p></div>
+      </div>
+      <div class="small">Tip: Replace sample numbers with live DB queries or GeoJSON stats.</div>
+    </div>
+
+  </aside>
+
+  <main class="main">
+    <div id="departments" class="section">
+      <div class="er-wrap">
+        <h2>Department Modules</h2>
+        <div class="small">One-to-Many relationships from Department_Master → Modules</div>
+      </div>
+
+      <details open>
+        <summary>Department_Master (master)</summary>
+        <table class="table">
+          <thead><tr><th>Field</th><th>Data Type</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td>Department_ID (PK)</td><td>Long Integer</td><td>Unique ID</td></tr>
+            <tr><td>Department_Name</td><td>Text(100)</td><td>Name (e.g., Land Department)</td></tr>
+            <tr><td>Description</td><td>Text(255)</td><td>Summary</td></tr>
+            <tr><td>Contact_Email</td><td>Text(100)</td><td>Official email</td></tr>
+            <tr><td>Contact_Number</td><td>Text(20)</td><td>Phone</td></tr>
+            <tr><td>Office_Location</td><td>Text(150)</td><td>Address</td></tr>
+          </tbody>
+        </table>
+      </details>
+
+      <details>
+        <summary>Land_Management</summary>
+        <table class="table">
+          <thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>Land_ID (PK)</td><td>Text</td><td>Unique land identifier</td></tr>
+            <tr><td>Department_ID (FK)</td><td>Long</td><td>Links to Department_Master</td></tr>
+            <tr><td>District</td><td>Text</td><td>District name</td></tr>
+            <tr><td>PlotCode</td><td>Text</td><td>9-digit code</td></tr>
+            <tr><td>Survey_No</td><td>Long</td><td>Survey number</td></tr>
+            <tr><td>Owner_Name</td><td>Text</td><td>Owner</td></tr>
+            <tr><td>Occupancy_Status</td><td>Text</td><td>Occupied / Vacant</td></tr>
+            <tr><td>Is_Under_LPS</td><td>Text (Yes/No)</td><td>Land Pooling Scheme</td></tr>
+            <tr><td>Land_Use_Type</td><td>Text</td><td>RES / COM / etc.</td></tr>
+            <tr><td>Area_SqM</td><td>Double</td><td>Area in sqm</td></tr>
+            <tr><td>Revenue_INR</td><td>Double</td><td>Revenue value</td></tr>
+            <tr><td>Expense_INR</td><td>Double</td><td>Expense</td></tr>
+          </tbody>
+        </table>
+      </details>
+
+      <details>
+        <summary>Estate_Management</summary>
+        <table class="table">
+          <thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>Property_ID (PK)</td><td>Long</td><td>Unique property id</td></tr>
+            <tr><td>Dept_ID (FK)</td><td>Long</td><td>Department link</td></tr>
+            <tr><td>Estate_ID</td><td>Text</td><td>Estate identifier</td></tr>
+            <tr><td>Estate_Name</td><td>Text</td><td>Name</td></tr>
+            <tr><td>Owner_ID</td><td>Long</td><td>Owner reference</td></tr>
+            <tr><td>Tenant_ID</td><td>Text</td><td>Tenant reference</td></tr>
+            <tr><td>Rental_Rate</td><td>Double</td><td>Rent value</td></tr>
+            <tr><td>Status</td><td>Text</td><td>Occupied/Vacant</td></tr>
+          </tbody>
+        </table>
+      </details>
+
+      <details>
+        <summary>Lease_Agreements (core)</summary>
+        <table class="table">
+          <thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>LEASE_ID (PK)</td><td>Text</td><td>Unique lease id</td></tr>
+            <tr><td>Property_ID (FK)</td><td>Text</td><td>Links to Estate property</td></tr>
+            <tr><td>LESSEE_ID</td><td>Text</td><td>Tenant reference</td></tr>
+            <tr><td>LEASE_START_DATE</td><td>Date</td><td>Start</td></tr>
+            <tr><td>LEASE_END_DATE</td><td>Date</td><td>End</td></tr>
+            <tr><td>LEASE_PERIOD_YRS</td><td>Short Integer</td><td>Duration</td></tr>
+            <tr><td>CONTRACT_STATUS</td><td>Text</td><td>Active/Expired</td></tr>
+            <tr><td>SECURITY_DEPOSIT</td><td>Double</td><td>Amount</td></tr>
+            <tr><td>DOCUMENT_LINK</td><td>Text (URL)</td><td>Document path</td></tr>
+          </tbody>
+        </table>
+      </details>
+
+      <details>
+        <summary>Green_Space_Management & Tree Inventory</summary>
+        <table class="table">
+          <thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>ID (PK)</td><td>Long</td><td>Green space id</td></tr>
+            <tr><td>Name</td><td>Text</td><td>Park name</td></tr>
+            <tr><td>Type</td><td>Text</td><td>Neighborhood/Urban forest</td></tr>
+            <tr><td>Area_sqm</td><td>Double</td><td>Area</td></tr>
+            <tr><td>Condition_Rating</td><td>Text</td><td>Good/Fair/Poor</td></tr>
+            <tr><td>Tree_ID (PK)</td><td>Long</td><td>Tree inventory id</td></tr>
+            <tr><td>Species</td><td>Text</td><td>Species</td></tr>
+            <tr><td>GPS_Lat / GPS_Lon</td><td>Double</td><td>Coordinates</td></tr>
+          </tbody>
+        </table>
+      </details>
+
+      <details>
+        <summary>Housing_Building Projects</summary>
+        <table class="table">
+          <thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>Project_ID (PK)</td><td>Text</td><td>Project id</td></tr>
+            <tr><td>Project_Name</td><td>Text</td><td>Name</td></tr>
+            <tr><td>Total_Area_Ha</td><td>Double</td><td>Area</td></tr>
+            <tr><td>Units_Planned</td><td>Integer</td><td>Planned units</td></tr>
+            <tr><td>Units_Completed</td><td>Integer</td><td>Completed</td></tr>
+            <tr><td>Total_Cost_INR</td><td>Double</td><td>Cost</td></tr>
+          </tbody>
+        </table>
+      </details>
+
+    </div>
+
+    <div id="attributes" class="section">
+      <h2>Attribute Tables (Selected)</h2>
+      <p class="small">Click each section to expand full attribute lists (extracted from your upload).</p>
+
+      <details open>
+        <summary>Parcel / Land Management Attributes</summary>
+        <table class="table">
+          <thead><tr><th>Field</th><th>Type</th><th>Example / Notes</th></tr></thead>
+          <tbody>
+            <tr><td>Land_ID</td><td>Text (PK)</td><td>Parcel unique id</td></tr>
+            <tr><td>PlotCode</td><td>Text</td><td>9-digit code</td></tr>
+            <tr><td>Survey_No</td><td>Long</td><td>Survey number</td></tr>
+            <tr><td>Owner_Name</td><td>Text</td><td>Owner</td></tr>
+            <tr><td>Land_Use_Type</td><td>Text</td><td>RES / COM / IND / PSP</td></tr>
+            <tr><td>Area_SqM</td><td>Double</td><td>4500.75</td></tr>
+            <tr><td>Registration_Date</td><td>Date</td><td></td></tr>
+            <tr><td>Property_Tax_ID</td><td>Text</td><td>Link to tax DB</td></tr>
+          </tbody>
+        </table>
+      </details>
+
+      <details>
+        <summary>Lease / Rental / Revenue Tables</summary>
+        <table class="table">
+          <thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>DefaulterID</td><td>Long</td><td>Defaulter analysis</td></tr>
+            <tr><td>RentalID</td><td>Long</td><td>Rental analysis id</td></tr>
+            <tr><td>RevenueID</td><td>Long</td><td>Revenue report id</td></tr>
+            <tr><td>Total_Rent_Collected</td><td>Double</td><td>Period sum</td></tr>
+            <tr><td>Outstanding_Amount</td><td>Double</td><td>Due</td></tr>
+          </tbody>
+        </table>
+      </details>
+
+    </div>
+
+    <div id="er" class="section">
+      <h2>ER Diagram</h2>
+      <p class="small">Click a table in the SVG to highlight related links.</p>
+      <!-- Embedded SVG from earlier ER diagram (simplified) -->
+      <div style="overflow:auto;padding:8px;background:#f8fbff;border-radius:8px">
+        <svg class="er-svg" viewBox="0 0 1200 650" xmlns="http://www.w3.org/2000/svg" id="svgRoot">
+          <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0b5ed7"></path></marker></defs>
+          <g id="State_Master" transform="translate(40,30)" style="cursor:pointer">
+            <rect x="0" y="0" width="260" height="120" rx="8" ry="8" fill="#fff" stroke="#0b5ed7" stroke-width="1.6"></rect>
+            <rect x="0" y="0" width="260" height="32" fill="#0b5ed7" rx="6" ry="6"></rect>
+            <text x="14" y="21" font-size="14" fill="#fff">State_Master</text>
+            <text x="14" y="52" font-size="12" fill="#0b5ed7" font-weight="700">PK: State_ID</text>
+          </g>
+          <g id="ULB_Master" transform="translate(40,180)" style="cursor:pointer">
+            <rect x="0" y="0" width="300" height="140" rx="8" ry="8" fill="#fff" stroke="#0b5ed7" stroke-width="1.6"></rect>
+            <rect x="0" y="0" width="300" height="32" fill="#0b5ed7" rx="6" ry="6"></rect>
+            <text x="14" y="21" font-size="14" fill="#fff">ULB_Master</text>
+            <text x="14" y="52" font-size="12" fill="#0b5ed7" font-weight="700">PK: ULB_ID</text>
+            <text x="14" y="72" font-size="12" fill="#d9480f">FK: State_ID</text>
+          </g>
+          <g id="LandUse_Master" transform="translate(860,30)" style="cursor:pointer">
+            <rect x="0" y="0" width="220" height="120" rx="8" ry="8" fill="#fff" stroke="#198754" stroke-width="1.6"></rect>
+            <rect x="0" y="0" width="220" height="32" fill="#198754" rx="6" ry="6"></rect>
+            <text x="14" y="21" font-size="14" fill="#fff">LandUse_Master</text>
+            <text x="14" y="52" font-size="12" fill="#198754" font-weight="700">PK: LandUse_ID</text>
+          </g>
+          <g id="LandSubUse_Master" transform="translate(860,180)" style="cursor:pointer">
+            <rect x="0" y="0" width="260" height="140" rx="8" ry="8" fill="#fff" stroke="#198754" stroke-width="1.6"></rect>
+            <rect x="0" y="0" width="260" height="32" fill="#198754" rx="6" ry="6"></rect>
+            <text x="14" y="21" font-size="14" fill="#fff">LandSubUse_Master</text>
+            <text x="14" y="52" font-size="12" fill="#198754" font-weight="700">PK: LandSubUse_ID</text>
+            <text x="14" y="72" font-size="12" fill="#d9480f">FK: LandUse_ID</text>
+          </g>
+          <g id="Parcel_Attributes" transform="translate(340,360)" style="cursor:pointer">
+            <rect x="0" y="0" width="520" height="210" rx="8" ry="8" fill="#fff" stroke="#6f42c1" stroke-width="1.6"></rect>
+            <rect x="0" y="0" width="520" height="36" fill="#6f42c1" rx="6" ry="6"></rect>
+            <text x="14" y="24" font-size="14" fill="#fff">Parcel_Attributes</text>
+            <text x="14" y="56" font-size="12" fill="#6f42c1" font-weight="700">PK: Parcel_ID</text>
+            <text x="14" y="76" font-size="12" fill="#d9480f">FK: ULB_ID</text>
+            <text x="14" y="96" font-size="12" fill="#198754">FK: LandUse_ID</text>
+            <text x="14" y="116" font-size="12" fill="#198754">FK: LandSubUse_ID</text>
+          </g>
+          <!-- connectors -->
+          <line x1="160" y1="150" x2="160" y2="180" stroke="#0b5ed7" stroke-width="2.2" marker-end="url(#arrow)"></line>
+          <line x1="340" y1="250" x2="400" y2="360" stroke="#0b5ed7" stroke-width="2.2" marker-end="url(#arrow)"></line>
+          <line x1="980" y1="150" x2="980" y2="180" stroke="#198754" stroke-width="2.2" marker-end="url(#arrow)"></line>
+          <path d="M 840 110 C 760 160, 680 240, 620 320" stroke="#198754" stroke-width="2.2" fill="none" marker-end="url(#arrow)"></path>
+          <path d="M 900 260 C 820 300, 720 330, 620 360" stroke="#198754" stroke-width="2.2" fill="none" marker-end="url(#arrow)"></path>
+        </svg>
+      </div>
+    </div>
+
+    <div id="domains" class="section">
+      <h2>Suggested Domains</h2>
+      <table class="table">
+        <thead><tr><th>Domain</th><th>Values (sample)</th></tr></thead>
+        <tbody>
+          <tr><td>Land_Use_Domain</td><td>RES,COM,IND,PSP,REC,MIX</td></tr>
+          <tr><td>Status_Domain</td><td>Active,Inactive,Under Process,Completed</td></tr>
+          <tr><td>Ownership_Type</td><td>Government,Private,Lease</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section">
+      <h2>Notes & Next Steps</h2>
+      <ul class="small">
+        <li>Use this dashboard as a documentation and presentation page for your geodatabase.</li>
+        <li>I can convert each details table into downloadable CSV or generate an XML workspace for ArcGIS upon request.</li>
+        <li>To hook live data, replace sample values with API endpoints or GeoJSON files and update KPIs dynamically.</li>
+      </ul>
+    </div>
+
+  </main>
+</div>
+
+<footer>APCRDA — Database design dashboard • Generated from uploaded Word file • Contact: <span style="color:var(--accent)">support@apcrda.example</span></footer>
+
+</body>
+</html>
